@@ -112,6 +112,35 @@ class HabitTest : BaseUnitTest() {
     }
 
     @Test
+    fun test_isCompleted_duration() {
+        assertEquals(HabitType.DURATION, HabitType.fromInt(2))
+        val h = fixtures.createEmptyDurationHabit(
+            targetType = NumericalHabitType.AT_LEAST,
+            targetMinutes = 60.0
+        )
+        assertTrue(h.isNumerical)
+        assertTrue(h.isDuration)
+        assertFalse(h.isCompletedToday())
+
+        h.originalEntries.add(Entry(getToday(), 30000))
+        h.recompute()
+        assertFalse(h.isCompletedToday())
+
+        h.originalEntries.add(Entry(getToday(), 60000))
+        h.recompute()
+        assertTrue(h.isCompletedToday())
+
+        h.targetType = NumericalHabitType.AT_MOST
+        h.originalEntries.add(Entry(getToday(), 90000))
+        h.recompute()
+        assertFalse(h.isCompletedToday())
+
+        h.originalEntries.add(Entry(getToday(), 45000))
+        h.recompute()
+        assertTrue(h.isCompletedToday())
+    }
+
+    @Test
     fun testURI() {
         assertTrue(habitList.isEmpty)
         val h = modelFactory.buildHabit()

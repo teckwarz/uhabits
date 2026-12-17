@@ -293,6 +293,20 @@ class HabitListTest : BaseUnitTest() {
     }
 
     @Test
+    fun testWriteCSV_duration() {
+        val list = modelFactory.buildHabitList()
+        val h = fixtures.createEmptyDurationHabit(targetMinutes = 60.0)
+        list.add(h)
+        val expectedCSV =
+            """
+            Position,Name,Type,Question,Description,FrequencyNumerator,FrequencyDenominator,Color,Unit,Target Type,Target Value,Archived?,Category
+            001,Walk,DURATION,How long did you walk today?,,1,1,#F57C00,min,AT_LEAST,60.0,false,
+
+            """.trimIndent()
+        assertEquals(expectedCSV, list.writeCSV())
+    }
+
+    @Test
     fun testAdd() {
         val h1 = fixtures.createEmptyHabit()
         assertFalse(h1.isArchived)

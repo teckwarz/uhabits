@@ -92,6 +92,27 @@ class ListHabitsBehaviorTest : BaseUnitTest() {
     }
 
     @Test
+    fun testOnEdit_duration() {
+        val today = getToday()
+        val durationHabit = fixtures.createEmptyDurationHabit(targetMinutes = 60.0)
+        habitList.add(durationHabit)
+        every {
+            screen.showDurationPopup(any(), any(), any())
+        } calls { args ->
+            capturedPicker = args.arg<NumberPickerCallback>(2)
+            Unit
+        }
+        behavior.onEdit(durationHabit.id!!, today, 0f, 0f)
+        verify {
+            screen.showDurationPopup(-0.001, "", any())
+        }
+        capturedPicker!!.onNumberPicked(60.0, "Walked 1h")
+        assertEquals(60000, durationHabit.computedEntries.get(today).value)
+        assertEquals("Walked 1h", durationHabit.computedEntries.get(today).notes)
+        assertTrue(durationHabit.isCompletedToday())
+    }
+
+    @Test
     fun testOnExportCSV() = runTest {
         val outputDir = createTempDir()
         every { dirFinder.getCSVOutputDir() } returns outputDir

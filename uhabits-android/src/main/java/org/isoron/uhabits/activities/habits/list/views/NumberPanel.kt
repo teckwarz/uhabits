@@ -32,7 +32,8 @@ data class NumberPanelState(
     val color: Int,
     val units: String,
     val notes: List<String>,
-    val buttonCount: Int
+    val buttonCount: Int,
+    val isDuration: Boolean = false
 )
 
 class NumberPanelView(
@@ -88,7 +89,8 @@ class NumberPanelView(
                     when {
                         index + dataOffset < state.notes.size -> state.notes[index + dataOffset]
                         else -> ""
-                    }
+                    },
+                    state.isDuration
                 )
             )
             button.onEdit = { onEdit(date) }

@@ -58,6 +58,7 @@ class TargetWidget(
         chart.setColor(WidgetTheme().color(habit.color).toInt())
         chart.setTargets(data.targets)
         chart.setLabels(data.intervals.map { intervalToLabel(context.resources, it) })
+        chart.setIsDuration(data.isDuration)
         chart.setValues(data.values)
     }
 

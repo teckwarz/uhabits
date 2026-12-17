@@ -128,10 +128,7 @@ class HistoryCardPresenter(
     private fun showNumberPopup(date: LocalDate) {
         val entry = habit.computedEntries.get(date)
         val oldValue = entry.value
-        screen.showNumberPopup(
-            value = oldValue / 1000.0,
-            notes = entry.notes
-        ) { newValue: Double, newNotes: String ->
+        val callback = NumberPickerCallback { newValue: Double, newNotes: String ->
             val thousands = (newValue * 1000).roundToInt()
             commandRunner.run(
                 CreateRepetitionCommand(
@@ -141,6 +138,19 @@ class HistoryCardPresenter(
                     thousands,
                     newNotes
                 )
+            )
+        }
+        if (habit.isDuration) {
+            screen.showDurationPopup(
+                value = oldValue / 1000.0,
+                notes = entry.notes,
+                callback = callback
+            )
+        } else {
+            screen.showNumberPopup(
+                value = oldValue / 1000.0,
+                notes = entry.notes,
+                callback = callback
             )
         }
     }
@@ -205,6 +215,12 @@ class HistoryCardPresenter(
             notes: String,
             callback: NumberPickerCallback
         )
+
+        fun showDurationPopup(
+            value: Double,
+            notes: String,
+            callback: NumberPickerCallback
+        ) {}
 
         fun showCheckmarkPopup(
             selectedValue: Int,

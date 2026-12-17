@@ -38,6 +38,7 @@ class BarChart(
     var series = mutableListOf<List<Double>>()
     var colors = mutableListOf<Color>()
     var axis = listOf<LocalDate>()
+    var valueFormatter: (Double) -> String = { it.toShortString() }
     override var dataOffset = 0
 
     // Style
@@ -102,7 +103,7 @@ class BarChart(
             canvas.setTextAlign(TextAlign.CENTER)
             canvas.setColor(colors[s])
             canvas.drawText(
-                value.toShortString(),
+                valueFormatter(value),
                 x + barWidth / 2,
                 y - theme.smallTextSize * 0.80
             )

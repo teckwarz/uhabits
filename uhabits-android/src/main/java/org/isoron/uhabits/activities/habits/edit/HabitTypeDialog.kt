@@ -51,6 +51,12 @@ class HabitTypeDialog : AppCompatDialogFragment() {
             dismiss()
         }
 
+        binding.buttonDuration.setOnClickListener {
+            val intent = IntentFactory().startEditActivity(requireActivity(), HabitType.DURATION.value)
+            startActivity(intent)
+            dismiss()
+        }
+
         binding.background.setOnClickListener {
             dismiss()
         }

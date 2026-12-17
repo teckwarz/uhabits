@@ -32,6 +32,7 @@ import me.tatarka.inject.annotations.Inject
 import org.isoron.uhabits.R
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.preferences.Preferences
+import org.isoron.uhabits.core.utils.toDurationLabelParts
 import org.isoron.uhabits.inject.ActivityContext
 import org.isoron.uhabits.utils.InterfaceUtils.getDimension
 import org.isoron.uhabits.utils.dim
@@ -45,7 +46,8 @@ data class NumberButtonState(
     val value: Double,
     val completed: Boolean,
     val units: String,
-    val notes: String
+    val notes: String,
+    val isDuration: Boolean = false
 )
 
 private val BOLD_TYPEFACE = Typeface.create("sans-serif-condensed", Typeface.BOLD)
@@ -151,30 +153,40 @@ class NumberButtonView(
             }
 
             var label: String
+            var secondaryLabel = state.units
             val typeface: Typeface
             val textSize: Float
 
             when {
                 state.value == Entry.SKIP.toDouble() / 1000 -> {
                     label = resources.getString(R.string.fa_skipped)
+                    secondaryLabel = ""
                     textSize = dim(R.dimen.smallTextSize)
                     typeface = getFontAwesome()
                 }
 
                 state.value >= 0 -> {
-                    label = state.value.toShortString()
+                    if (state.isDuration) {
+                        val (primary, secondary) = state.value.toDurationLabelParts()
+                        label = primary
+                        secondaryLabel = secondary
+                    } else {
+                        label = state.value.toShortString()
+                    }
                     typeface = BOLD_TYPEFACE
                     textSize = dim(R.dimen.smallTextSize)
                 }
 
                 preferences.areQuestionMarksEnabled -> {
                     label = resources.getString(R.string.fa_question)
+                    secondaryLabel = ""
                     typeface = getFontAwesome()
                     textSize = dim(R.dimen.smallerTextSize)
                 }
 
                 else -> {
-                    label = "0"
+                    label = if (state.isDuration) "0m" else "0"
+                    if (state.isDuration) secondaryLabel = ""
                     typeface = BOLD_TYPEFACE
                     textSize = dim(R.dimen.smallTextSize)
                 }
@@ -185,7 +197,7 @@ class NumberButtonView(
             pNumber.typeface = typeface
             pUnit.color = activeColor
 
-            if (state.units.isBlank()) {
+            if (secondaryLabel.isBlank()) {
                 // Draw number without units
                 rect.set(0f, 0f, width.toFloat(), height.toFloat())
                 rect.offset(0f, 0.5f * em)
@@ -197,7 +209,7 @@ class NumberButtonView(
 
                 // Draw units
                 val maxUnitsWidth = width * 0.9f
-                var trimmedUnits = state.units
+                var trimmedUnits = secondaryLabel
                 while (trimmedUnits.length > 2 && pUnit.measureText(trimmedUnits) > maxUnitsWidth) {
                     trimmedUnits = trimmedUnits.dropLast(2) + "…"
                 }

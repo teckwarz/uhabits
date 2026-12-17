@@ -100,7 +100,8 @@ class HabitCardView(
                 c,
                 r.unit,
                 r.notes,
-                newState.buttonCount
+                newState.buttonCount,
+                r.isDuration
             )
         )
         setSelected(newState.selected)

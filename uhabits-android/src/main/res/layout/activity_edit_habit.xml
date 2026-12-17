@@ -192,6 +192,12 @@
                             android:maxLines="1"
                             android:inputType="numberDecimal"
                             android:hint="@string/example_target"/>
+                        <TextView
+                            style="@style/FormDropdown"
+                            android:id="@+id/targetDurationPicker"
+                            android:visibility="gone"
+                            android:hint="@string/duration_example_target"
+                            android:textColor="?attr/contrast100" />
                     </LinearLayout>
                 </FrameLayout>
                 <FrameLayout
