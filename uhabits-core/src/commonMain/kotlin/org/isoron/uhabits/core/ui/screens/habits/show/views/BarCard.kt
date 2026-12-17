@@ -34,7 +34,8 @@ data class BarCardState(
     val color: PaletteColor,
     val entries: List<Entry>,
     val isNumerical: Boolean,
-    val numericalSpinnerPosition: Int
+    val numericalSpinnerPosition: Int,
+    val isDuration: Boolean = false
 )
 
 class BarCardPresenter(
@@ -71,7 +72,8 @@ class BarCardPresenter(
                 color = habit.color,
                 isNumerical = habit.isNumerical,
                 numericalSpinnerPosition = numericalSpinnerPosition,
-                boolSpinnerPosition = boolSpinnerPosition
+                boolSpinnerPosition = boolSpinnerPosition,
+                isDuration = habit.isDuration
             )
         }
     }

@@ -30,6 +30,7 @@ import org.isoron.uhabits.activities.habits.edit.formatFrequency
 import org.isoron.uhabits.activities.habits.list.views.toShortString
 import org.isoron.uhabits.core.models.NumericalHabitType
 import org.isoron.uhabits.core.ui.screens.habits.show.views.SubtitleCardState
+import org.isoron.uhabits.core.utils.toDurationString
 import org.isoron.uhabits.databinding.ShowHabitSubtitleBinding
 import org.isoron.uhabits.utils.InterfaceUtils
 import org.isoron.uhabits.utils.formatTime
@@ -62,7 +63,11 @@ class SubtitleCardView(context: Context, attrs: AttributeSet) : LinearLayout(con
         } else {
             resources.getString(R.string.reminder_off)
         }
-        binding.targetText.text = "${state.targetValue.toShortString()} ${state.unit}"
+        binding.targetText.text = if (state.isDuration) {
+            state.targetValue.toDurationString()
+        } else {
+            "${state.targetValue.toShortString()} ${state.unit}"
+        }
 
         binding.questionLabel.visibility = View.VISIBLE
         binding.targetIcon.visibility = View.VISIBLE

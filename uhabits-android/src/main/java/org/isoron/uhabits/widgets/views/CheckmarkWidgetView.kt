@@ -33,6 +33,7 @@ import org.isoron.uhabits.core.models.Entry.Companion.UNKNOWN
 import org.isoron.uhabits.core.models.Entry.Companion.YES_AUTO
 import org.isoron.uhabits.core.models.Entry.Companion.YES_MANUAL
 import org.isoron.uhabits.core.preferences.Preferences
+import org.isoron.uhabits.core.utils.toShortDurationString
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.utils.InterfaceUtils.getDimension
 import org.isoron.uhabits.utils.PaletteUtils.getAndroidTestColor
@@ -51,6 +52,7 @@ class CheckmarkWidgetView : HabitWidgetView {
     var entryValue = 0
     var entryState = 0
     var isNumerical = false
+    var isDuration = false
     private var preferences: Preferences? = null
 
     constructor(context: Context?) : super(context) {
@@ -106,7 +108,8 @@ class CheckmarkWidgetView : HabitWidgetView {
 
     private val text: String
         get() = if (isNumerical) {
-            (max(0, entryValue) / 1000.0).toShortString()
+            val v = max(0, entryValue) / 1000.0
+            if (isDuration) v.toShortDurationString() else v.toShortString()
         } else {
             when (entryState) {
                 YES_MANUAL, YES_AUTO -> resources.getString(R.string.fa_check)

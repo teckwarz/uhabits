@@ -29,7 +29,6 @@ import org.isoron.uhabits.core.commands.ReorderHabitCommand
 import org.isoron.uhabits.core.commands.ReorderTarget
 import org.isoron.uhabits.core.models.Entry.Companion.YES_MANUAL
 import org.isoron.uhabits.core.models.HabitList
-import org.isoron.uhabits.core.models.HabitType
 import org.isoron.uhabits.core.models.NumericalHabitType.AT_LEAST
 import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.core.preferences.Preferences
@@ -57,14 +56,19 @@ open class ListHabitsBehavior(
     open fun onEdit(habitId: Long, date: LocalDate, x: Float, y: Float) {
         val habit = habitList.getById(habitId) ?: return
         val entry = habit.computedEntries.get(date)
-        if (habit.type == HabitType.NUMERICAL) {
+        if (habit.isNumerical) {
             val oldValue = entry.value.toDouble() / 1000
-            screen.showNumberPopup(oldValue, entry.notes) { newValue: Double, newNotes: String ->
+            val callback = NumberPickerCallback { newValue: Double, newNotes: String ->
                 val value = (newValue * 1000).roundToInt()
                 if (newValue != oldValue && habit.targetType == AT_LEAST) {
                     screen.showConfetti(habit.color, x, y)
                 }
                 commandRunner.run(CreateRepetitionCommand(habitList, habit, date, value, newNotes))
+            }
+            if (habit.isDuration) {
+                screen.showDurationPopup(oldValue, entry.notes, callback)
+            } else {
+                screen.showNumberPopup(oldValue, entry.notes, callback)
             }
         } else {
             screen.showCheckmarkPopup(
@@ -179,6 +183,11 @@ open class ListHabitsBehavior(
             notes: String,
             callback: NumberPickerCallback
         )
+        fun showDurationPopup(
+            value: Double,
+            notes: String,
+            callback: NumberPickerCallback
+        ) {}
         fun showCheckmarkPopup(
             selectedValue: Int,
             notes: String,

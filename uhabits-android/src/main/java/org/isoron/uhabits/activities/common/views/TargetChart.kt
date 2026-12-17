@@ -28,6 +28,7 @@ import android.view.View
 import android.view.ViewGroup
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.habits.list.views.toShortString
+import org.isoron.uhabits.core.utils.toShortDurationString
 import org.isoron.uhabits.utils.InterfaceUtils.dpToPixels
 import org.isoron.uhabits.utils.InterfaceUtils.getDimension
 import org.isoron.uhabits.utils.StyledResources
@@ -46,6 +47,7 @@ class TargetChart : View {
     private var values = emptyList<Double>()
     private var labels = emptyList<String>()
     private var targets = emptyList<Double>()
+    private var isDuration = false
     private var maxLabelSize = 0f
     private var tinyTextSize = 0f
 
@@ -140,8 +142,16 @@ class TargetChart : View {
         paint!!.textAlign = Paint.Align.CENTER
         yTextAdjust = (paint!!.descent() + paint!!.ascent()) / 2.0f
         val remaining = targets[row] - values[row]
-        val completedText = values[row].toShortString()
-        val remainingText = remaining.toShortString()
+        val completedText = if (isDuration) {
+            values[row].toShortDurationString()
+        } else {
+            values[row].toShortString()
+        }
+        val remainingText = if (isDuration) {
+            remaining.toShortDurationString()
+        } else {
+            remaining.toShortString()
+        }
         if (completedWidth > paint!!.measureText(completedText) + 2 * padding) {
             paint!!.color = highContrastReverseTextColor
             canvas.drawText(
@@ -188,5 +198,10 @@ class TargetChart : View {
     fun setTargets(targets: List<Double>) {
         this.targets = targets
         requestLayout()
+    }
+
+    fun setIsDuration(isDuration: Boolean) {
+        this.isDuration = isDuration
+        postInvalidate()
     }
 }

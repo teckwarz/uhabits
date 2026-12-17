@@ -33,7 +33,8 @@ data class TargetCardState(
     val values: List<Double> = listOf(),
     val targets: List<Double> = listOf(),
     val intervals: List<Int> = listOf(),
-    val theme: Theme
+    val theme: Theme,
+    val isDuration: Boolean = false
 )
 
 class TargetCardPresenter {
@@ -160,7 +161,8 @@ class TargetCardPresenter {
                 values = values,
                 targets = targets,
                 intervals = intervals,
-                theme = theme
+                theme = theme,
+                isDuration = habit.isDuration
             )
         }
     }

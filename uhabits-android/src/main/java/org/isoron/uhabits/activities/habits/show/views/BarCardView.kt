@@ -29,6 +29,8 @@ import org.isoron.platform.time.JavaLocalDateFormatter
 import org.isoron.uhabits.core.ui.screens.habits.show.views.BarCardPresenter
 import org.isoron.uhabits.core.ui.screens.habits.show.views.BarCardState
 import org.isoron.uhabits.core.ui.views.BarChart
+import org.isoron.uhabits.core.ui.views.toShortString
+import org.isoron.uhabits.core.utils.toShortDurationString
 import org.isoron.uhabits.databinding.ShowHabitBarBinding
 import java.util.Locale
 
@@ -42,6 +44,11 @@ class BarCardView(context: Context, attrs: AttributeSet) : LinearLayout(context,
             series = mutableListOf(state.entries.map { it.value / 1000.0 })
             colors = mutableListOf(theme.color(state.color.paletteIndex))
             axis = state.entries.map { it.date }
+            valueFormatter = if (state.isDuration) {
+                { it.toShortDurationString() }
+            } else {
+                { it.toShortString() }
+            }
         }
         binding.chart.resetDataOffset()
         binding.chart.postInvalidate()

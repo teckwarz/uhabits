@@ -211,6 +211,14 @@
     <string name="yes_or_no_example">e.g. Did you wake up early today? Did you exercise? Did you play chess?</string>
     <string name="measurable">Measurable</string>
     <string name="measurable_example">e.g. How many miles did you run today? How many pages did you read?</string>
+    <string name="time_duration">Time duration</string>
+    <string name="duration_example">e.g. How long did you walk today? How long did you meditate?</string>
+    <string name="duration_short_example">e.g. Walk</string>
+    <string name="duration_question_example">e.g. How long did you walk today?</string>
+    <string name="duration_example_target">e.g. 1h</string>
+    <string name="select_duration">Select duration</string>
+    <string name="hours_short">h</string>
+    <string name="minutes_short">m</string>
     <string name="x_times_per_week">%d times per week</string>
     <string name="x_times_per_month">%d times per month</string>
     <string name="x_times_per_y_days">%d times in %d days</string>

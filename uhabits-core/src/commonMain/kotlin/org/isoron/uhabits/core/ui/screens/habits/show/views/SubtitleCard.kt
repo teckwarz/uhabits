@@ -36,7 +36,8 @@ data class SubtitleCardState(
     val targetType: NumericalHabitType = NumericalHabitType.AT_LEAST,
     val unit: String = "",
     val category: String = "",
-    val theme: Theme
+    val theme: Theme,
+    val isDuration: Boolean = false
 )
 
 class SubtitleCardPresenter {
@@ -54,7 +55,8 @@ class SubtitleCardPresenter {
             targetType = habit.targetType,
             unit = habit.unit,
             category = habit.category,
-            theme = theme
+            theme = theme,
+            isDuration = habit.isDuration
         )
     }
 }

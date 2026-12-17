@@ -39,6 +39,7 @@ import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.AndroidThemeSwitcher
 import org.isoron.uhabits.activities.common.dialogs.ColorPickerDialogFactory
+import org.isoron.uhabits.activities.common.dialogs.DurationPickerDialog
 import org.isoron.uhabits.activities.common.dialogs.FrequencyPickerDialog
 import org.isoron.uhabits.activities.common.dialogs.WeekdayPickerDialog
 import org.isoron.uhabits.core.commands.CommandRunner
@@ -51,6 +52,7 @@ import org.isoron.uhabits.core.models.NumericalHabitType
 import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.core.models.Reminder
 import org.isoron.uhabits.core.models.WeekdayList
+import org.isoron.uhabits.core.utils.toDurationString
 import org.isoron.uhabits.databinding.ActivityEditHabitBinding
 import org.isoron.uhabits.utils.applyBottomInset
 import org.isoron.uhabits.utils.applyRootViewInsets
@@ -86,6 +88,7 @@ class EditHabitActivity : AppCompatActivity() {
     var reminderMin = -1
     var reminderDays: WeekdayList = WeekdayList.EVERY_DAY
     var targetType = NumericalHabitType.AT_LEAST
+    var targetDurationMinutes: Double? = null
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -120,6 +123,9 @@ class EditHabitActivity : AppCompatActivity() {
             binding.categoryInput.setText(habit.category)
             binding.unitInput.setText(habit.unit)
             binding.targetInput.setText(habit.targetValue.toString())
+            if (habitType == HabitType.DURATION) {
+                targetDurationMinutes = habit.targetValue
+            }
         } else {
             habitType = HabitType.fromInt(intent.getIntExtra("habitType", HabitType.YES_NO.value))
         }
@@ -133,6 +139,12 @@ class EditHabitActivity : AppCompatActivity() {
             reminderHour = state.getInt("reminderHour")
             reminderMin = state.getInt("reminderMin")
             reminderDays = WeekdayList(state.getInt("reminderDays"))
+            if (state.containsKey("targetType")) {
+                targetType = NumericalHabitType.fromInt(state.getInt("targetType"))
+            }
+            if (state.containsKey("targetDurationMinutes")) {
+                targetDurationMinutes = state.getDouble("targetDurationMinutes")
+            }
         }
 
         updateColors()
@@ -147,6 +159,14 @@ class EditHabitActivity : AppCompatActivity() {
                 binding.nameInput.hint = getString(R.string.measurable_short_example)
                 binding.questionInput.hint = getString(R.string.measurable_question_example)
                 binding.frequencyOuterBox.visibility = View.GONE
+            }
+            HabitType.DURATION -> {
+                binding.nameInput.hint = getString(R.string.duration_short_example)
+                binding.questionInput.hint = getString(R.string.duration_question_example)
+                binding.frequencyOuterBox.visibility = View.GONE
+                binding.unitOuterBox.visibility = View.GONE
+                binding.targetInput.visibility = View.GONE
+                binding.targetDurationPicker.visibility = View.VISIBLE
             }
         }
 
@@ -177,6 +197,16 @@ class EditHabitActivity : AppCompatActivity() {
         }
 
         populateTargetType()
+        populateTargetDuration()
+        binding.targetDurationPicker.setOnClickListener {
+            val picker = DurationPickerDialog(targetDurationMinutes ?: 0.0)
+            picker.onDurationPicked = { minutes ->
+                targetDurationMinutes = minutes
+                binding.targetDurationPicker.error = null
+                populateTargetDuration()
+            }
+            picker.dismissCurrentAndShow(supportFragmentManager, "durationPicker")
+        }
         binding.targetTypePicker.setOnClickListener {
             val builder = AlertDialog.Builder(this)
             val arrayAdapter = ArrayAdapter<String>(this, android.R.layout.select_dialog_item)
@@ -287,6 +317,10 @@ class EditHabitActivity : AppCompatActivity() {
             habit.targetValue = binding.targetInput.text.toString().toDouble()
             habit.targetType = targetType
             habit.unit = binding.unitInput.text.trim().toString()
+        } else if (habitType == HabitType.DURATION) {
+            habit.targetValue = targetDurationMinutes ?: 0.0
+            habit.targetType = targetType
+            habit.unit = ""
         }
         habit.type = habitType
 
@@ -316,6 +350,11 @@ class EditHabitActivity : AppCompatActivity() {
         if (habitType == HabitType.NUMERICAL) {
             if (binding.targetInput.text.isEmpty()) {
                 binding.targetInput.error = getString(R.string.validation_cannot_be_blank)
+                isValid = false
+            }
+        } else if (habitType == HabitType.DURATION) {
+            if (targetDurationMinutes == null) {
+                binding.targetDurationPicker.error = getString(R.string.validation_cannot_be_blank)
                 isValid = false
             }
         }
@@ -354,6 +393,10 @@ class EditHabitActivity : AppCompatActivity() {
         }
     }
 
+    private fun populateTargetDuration() {
+        binding.targetDurationPicker.text = targetDurationMinutes?.toDurationString() ?: ""
+    }
+
     private fun updateColors() {
         androidColor = themeSwitcher.currentTheme.color(color).toInt()
         binding.colorButton.backgroundTintList = ColorStateList.valueOf(androidColor)
@@ -380,6 +423,8 @@ class EditHabitActivity : AppCompatActivity() {
             putInt("reminderHour", reminderHour)
             putInt("reminderMin", reminderMin)
             putInt("reminderDays", reminderDays.toInteger())
+            putInt("targetType", targetType.value)
+            targetDurationMinutes?.let { putDouble("targetDurationMinutes", it) }
         }
     }
 }

@@ -72,6 +72,22 @@ class HabitFixtures(
         return habit
     }
 
+    fun createEmptyDurationHabit(
+        targetType: NumericalHabitType = NumericalHabitType.AT_LEAST,
+        targetMinutes: Double = 60.0
+    ): Habit {
+        val habit = modelFactory.buildHabit()
+        habit.type = HabitType.DURATION
+        habit.name = "Walk"
+        habit.question = "How long did you walk today?"
+        habit.unit = ""
+        habit.targetType = targetType
+        habit.targetValue = targetMinutes
+        habit.color = PaletteColor(2)
+        saveIfSQLite(habit)
+        return habit
+    }
+
     fun createLongHabit(): Habit {
         val habit = createEmptyHabit()
         habit.frequency = Frequency(3, 7)

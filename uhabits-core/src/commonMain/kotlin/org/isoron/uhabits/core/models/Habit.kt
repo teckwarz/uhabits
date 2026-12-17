@@ -52,7 +52,10 @@ data class Habit(
     var observable = ModelObservable()
 
     val isNumerical: Boolean
-        get() = type == HabitType.NUMERICAL
+        get() = type == HabitType.NUMERICAL || type == HabitType.DURATION
+
+    val isDuration: Boolean
+        get() = type == HabitType.DURATION
 
     val uriString: String
         get() = "content://org.isoron.uhabits/habit/$id"

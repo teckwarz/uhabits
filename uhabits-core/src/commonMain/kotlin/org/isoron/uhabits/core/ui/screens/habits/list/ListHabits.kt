@@ -62,6 +62,7 @@ object ListHabitsPresenter {
                     color = habit.color,
                     unit = habit.unit,
                     isNumerical = habit.isNumerical,
+                    isDuration = habit.isDuration,
                     archived = habit.isArchived,
                     score = score,
                     checkmarks = entries.map { it.value },
@@ -94,5 +95,6 @@ data class HabitCardState(
     val checkmarks: List<Int>,
     val completed: List<Boolean>,
     val notes: List<String>,
-    val category: String
+    val category: String,
+    val isDuration: Boolean = false
 )
