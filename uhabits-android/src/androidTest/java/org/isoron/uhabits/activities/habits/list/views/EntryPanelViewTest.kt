@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -22,12 +22,13 @@ package org.isoron.uhabits.activities.habits.list.views
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import org.hamcrest.CoreMatchers.equalTo
+import org.hamcrest.CoreMatchers.sameInstance
 import org.hamcrest.MatcherAssert.assertThat
+import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.BaseViewTest
 import org.isoron.uhabits.core.models.Entry.Companion.NO
 import org.isoron.uhabits.core.models.Entry.Companion.YES_AUTO
 import org.isoron.uhabits.core.models.Entry.Companion.YES_MANUAL
-import org.isoron.uhabits.core.models.Timestamp
 import org.isoron.uhabits.utils.PaletteUtils
 import org.junit.After
 import org.junit.Before
@@ -41,11 +42,12 @@ private const val PATH = "habits/list/CheckmarkPanelView"
 class EntryPanelViewTest : BaseViewTest() {
 
     private lateinit var view: CheckmarkPanelView
+    private lateinit var state: CheckmarkPanelState
 
     @Before
     override fun setUp() {
         super.setUp()
-        val checkmarks = intArrayOf(
+        val checkmarks = listOf(
             YES_MANUAL,
             YES_MANUAL,
             YES_AUTO,
@@ -55,10 +57,9 @@ class EntryPanelViewTest : BaseViewTest() {
             YES_MANUAL
         )
 
+        state = CheckmarkPanelState(checkmarks, PaletteUtils.getAndroidTestColor(7), emptyList(), 4)
         view = component.getCheckmarkPanelViewFactory().create().apply {
-            values = checkmarks
-            buttonCount = 4
-            color = PaletteUtils.getAndroidTestColor(7)
+            setState(state)
         }
         view.onAttachedToWindow()
         measureView(view, dpToPixels(200), dpToPixels(200))
@@ -75,23 +76,33 @@ class EntryPanelViewTest : BaseViewTest() {
     }
 
     @Test
+    fun testSetState_idempotent() {
+        val before = view.buttons.toList()
+        view.setState(state)
+        assertThat(view.buttons.size, equalTo(before.size))
+        for (i in before.indices) {
+            assertThat(view.buttons[i], sameInstance(before[i]))
+        }
+    }
+
+    @Test
     fun testToggle() {
-        val timestamps = mutableListOf<Timestamp>()
-        view.onToggle = { t, _, _ -> timestamps.add(t) }
+        val dates = mutableListOf<LocalDate>()
+        view.onToggle = { t, _, _ -> dates.add(t) }
         view.buttons[0].performLongClick()
         view.buttons[2].performLongClick()
         view.buttons[3].performLongClick()
-        assertThat(timestamps, equalTo(listOf(day(0), day(2), day(3))))
+        assertThat(dates, equalTo(listOf(day(0), day(2), day(3))))
     }
 
     @Test
     fun testToggle_withOffset() {
-        val timestamps = mutableListOf<Timestamp>()
-        view.dataOffset = 3
-        view.onToggle = { t, _, _ -> timestamps += t }
+        val dates = mutableListOf<LocalDate>()
+        view.setDataOffset(3)
+        view.onToggle = { t, _, _ -> dates += t }
         view.buttons[0].performLongClick()
         view.buttons[2].performLongClick()
         view.buttons[3].performLongClick()
-        assertThat(timestamps, equalTo(listOf(day(3), day(5), day(6))))
+        assertThat(dates, equalTo(listOf(day(3), day(5), day(6))))
     }
 }

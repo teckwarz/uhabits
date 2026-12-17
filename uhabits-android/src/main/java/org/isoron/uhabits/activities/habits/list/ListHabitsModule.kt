@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -20,43 +20,12 @@
 package org.isoron.uhabits.activities.habits.list
 
 import android.content.Context
-import dagger.Binds
-import dagger.Module
+import me.tatarka.inject.annotations.Inject
 import org.isoron.uhabits.AndroidBugReporter
-import org.isoron.uhabits.activities.HabitsDirFinder
-import org.isoron.uhabits.activities.habits.list.views.HabitCardListAdapter
 import org.isoron.uhabits.core.ui.screens.habits.list.ListHabitsBehavior
-import org.isoron.uhabits.core.ui.screens.habits.list.ListHabitsMenuBehavior
-import org.isoron.uhabits.core.ui.screens.habits.list.ListHabitsSelectionMenuBehavior
 import org.isoron.uhabits.inject.AppContext
-import javax.inject.Inject
 
-class BugReporterProxy
-@Inject constructor(
+@Inject
+class ListHabitsModule(
     @AppContext context: Context
 ) : AndroidBugReporter(context), ListHabitsBehavior.BugReporter
-
-@Module
-abstract class ListHabitsModule {
-
-    @Binds
-    abstract fun getAdapter(adapter: HabitCardListAdapter): ListHabitsMenuBehavior.Adapter
-
-    @Binds
-    abstract fun getBugReporter(proxy: BugReporterProxy): ListHabitsBehavior.BugReporter
-
-    @Binds
-    abstract fun getMenuScreen(screen: ListHabitsScreen): ListHabitsMenuBehavior.Screen
-
-    @Binds
-    abstract fun getScreen(screen: ListHabitsScreen): ListHabitsBehavior.Screen
-
-    @Binds
-    abstract fun getSelMenuAdapter(adapter: HabitCardListAdapter): ListHabitsSelectionMenuBehavior.Adapter
-
-    @Binds
-    abstract fun getSelMenuScreen(screen: ListHabitsScreen): ListHabitsSelectionMenuBehavior.Screen
-
-    @Binds
-    abstract fun getSystem(system: HabitsDirFinder): ListHabitsBehavior.DirFinder
-}

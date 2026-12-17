@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -20,12 +20,13 @@ package org.isoron.uhabits.performance
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
+import org.isoron.platform.io.begin
+import org.isoron.platform.io.commit
+import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.BaseAndroidTest
 import org.isoron.uhabits.core.commands.CreateHabitCommand
 import org.isoron.uhabits.core.commands.CreateRepetitionCommand
 import org.isoron.uhabits.core.models.Habit
-import org.isoron.uhabits.core.models.Timestamp
-import org.isoron.uhabits.core.models.Timestamp.Companion.DAY_LENGTH
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.junit.Ignore
 import org.junit.Test
@@ -44,26 +45,25 @@ class PerformanceTest : BaseAndroidTest() {
     @Test(timeout = 5000)
     fun benchmarkCreateHabitCommand() {
         val db = (modelFactory as SQLModelFactory).database
-        db.beginTransaction()
+        db.begin()
         for (i in 0..999) {
             val model = modelFactory.buildHabit()
             CreateHabitCommand(modelFactory, habitList, model).run()
         }
-        db.setTransactionSuccessful()
-        db.endTransaction()
+        db.commit()
     }
 
     @Ignore
     @Test(timeout = 5000)
     fun benchmarkCreateRepetitionCommand() {
         val db = (modelFactory as SQLModelFactory).database
-        db.beginTransaction()
+        db.begin()
         val habit = fixtures.createEmptyHabit()
+        var date = LocalDate(2000, 1, 1)
         for (i in 0..4999) {
-            val timestamp: Timestamp = Timestamp(i * DAY_LENGTH)
-            CreateRepetitionCommand(habitList, habit, timestamp, 1, "").run()
+            CreateRepetitionCommand(habitList, habit, date, 1, "").run()
+            date = date.plus(1)
         }
-        db.setTransactionSuccessful()
-        db.endTransaction()
+        db.commit()
     }
 }

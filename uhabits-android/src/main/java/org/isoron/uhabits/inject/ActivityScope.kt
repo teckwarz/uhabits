@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -18,7 +18,7 @@
  */
 package org.isoron.uhabits.inject
 
-import javax.inject.Scope
+import me.tatarka.inject.annotations.Scope
 
 /**
  * Scope used by objects that live as long as the activity is alive.

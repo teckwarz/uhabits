@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -34,17 +34,7 @@ abstract class ButtonPanelView<T : View>(
 ) : LinearLayout(context),
     Preferences.Listener {
 
-    var buttonCount = 0
-        set(value) {
-            field = value
-            inflateButtons()
-        }
-
-    var dataOffset = 0
-        set(value) {
-            field = value
-            setupButtons()
-        }
+    protected var buttonCount = 0
 
     var buttons = mutableListOf<T>()
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -29,17 +29,14 @@ import androidx.test.uiautomator.UiDevice
 import junit.framework.TestCase
 import org.hamcrest.CoreMatchers.hasItems
 import org.hamcrest.MatcherAssert.assertThat
+import org.isoron.platform.time.LocalDate
+import org.isoron.platform.time.getToday
+import org.isoron.platform.time.setToday
 import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.ModelFactory
-import org.isoron.uhabits.core.models.Timestamp
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.tasks.TaskRunner
-import org.isoron.uhabits.core.utils.DateUtils.Companion.getToday
-import org.isoron.uhabits.core.utils.DateUtils.Companion.setFixedLocalTime
-import org.isoron.uhabits.core.utils.DateUtils.Companion.setStartDayOffset
-import org.isoron.uhabits.inject.ActivityContextModule
-import org.isoron.uhabits.inject.AppContextModule
-import org.isoron.uhabits.inject.HabitsModule
+import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.utils.DatabaseUtils.getDatabaseFile
 import org.isoron.uhabits.utils.InterfaceUtils.setFixedResolution
 import org.isoron.uhabits.utils.StyledResources.Companion.setFixedTheme
@@ -54,10 +51,8 @@ import java.util.concurrent.CountDownLatch
 
 @MediumTest
 abstract class BaseAndroidTest : TestCase() {
-    @JvmField
     protected var testContext: Context = InstrumentationRegistry.getInstrumentation().context
 
-    @JvmField
     protected var targetContext: Context =
         InstrumentationRegistry.getInstrumentation().targetContext
     protected lateinit var prefs: Preferences
@@ -75,33 +70,30 @@ abstract class BaseAndroidTest : TestCase() {
     public override fun setUp() {
         if (Looper.myLooper() == null) Looper.prepare()
         device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-        setFixedLocalTime(FIXED_LOCAL_TIME)
-        setStartDayOffset(0, 0)
         setResolution(2.0f)
         setTheme(R.style.AppBaseTheme)
         setLocale("en", "US")
         latch = CountDownLatch(1)
         val context = targetContext.applicationContext
         val dbFile = getDatabaseFile(context)
-        appComponent = DaggerHabitsApplicationTestComponent
-            .builder()
-            .appContextModule(AppContextModule(context))
-            .habitsModule(HabitsModule(dbFile))
-            .build()
+        appComponent = HabitsApplicationTestComponent::class.create(
+            appContext = context,
+            dbFile = dbFile
+        )
         HabitsApplication.component = appComponent
         prefs = appComponent.preferences
         habitList = appComponent.habitList
         taskRunner = appComponent.taskRunner
+        setToday(LocalDate(2015, 1, 25))
         modelFactory = appComponent.modelFactory
         prefs.clear()
         fixtures = HabitFixtures(modelFactory, habitList)
         fixtures.purgeHabits(appComponent.habitList)
         fixtures.createEmptyHabit()
-        component = DaggerHabitsActivityTestComponent
-            .builder()
-            .activityContextModule(ActivityContextModule(targetContext))
-            .habitsApplicationComponent(appComponent)
-            .build()
+        component = HabitsActivityTestComponent::class.create(
+            parent = appComponent,
+            activityContext = targetContext
+        )
     }
 
     protected fun assertWidgetProviderIsInstalled(componentClass: Class<out BaseWidgetProvider?>?) {
@@ -143,7 +135,7 @@ abstract class BaseAndroidTest : TestCase() {
         }
     }
 
-    protected fun day(offset: Int): Timestamp {
+    protected fun day(offset: Int): LocalDate {
         return getToday().minus(offset)
     }
 
@@ -211,8 +203,5 @@ abstract class BaseAndroidTest : TestCase() {
         setSystemTime(savedCalendar)
     }
 
-    companion object {
-        // 8:00am, January 25th, 2015 (UTC)
-        const val FIXED_LOCAL_TIME = 1422172800000L
-    }
+    companion object
 }

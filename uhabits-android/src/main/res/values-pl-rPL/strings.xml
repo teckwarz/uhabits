@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+  ~ Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
   ~
   ~ This file is part of Loop Habit Tracker.
   ~
@@ -211,10 +211,10 @@
     <string name="color">Kolor</string>
     <string name="example_target">np. 15</string>
     <string name="measurable_short_example">np. Bieg</string>
-    <string name="measurable_question_example">np. Ile km przebiegłeś dzisiaj?</string>
+    <string name="measurable_question_example">np. Ile kilometrów dzisiaj przebiegłeś?</string>
     <string name="measurable_units_example">np. kilometry</string>
-    <string name="every_month">Co miesiąc</string>
-    <string name="validation_cannot_be_blank">Nie może być puste</string>
+    <string name="every_month">Każdego miesiąca</string>
+    <string name="validation_cannot_be_blank">Pole nie może być puste</string>
     <string name="today">Dzisiaj</string>
     <string name="enter">Wprowadź</string>
     <string name="no_habits">Nie znaleziono nawyków</string>
@@ -230,4 +230,6 @@
     <string name="activity_not_found">Nie znaleziono aplikacji obsługującej to działanie</string>
     <string name="pref_midnight_delay_title">Przedłuż dzień o kilka godzin po północy</string>
     <string name="pref_midnight_delay_description">Poczekaj do 3:00, aby pokazać nowy dzień. Przydatne, jeśli zwykle kładziesz się spać po północy. Wymaga ponownego uruchomienia aplikacji.</string>
+    <string name="select_public_backup_folder">Wybierz publiczny folder kopii zapasowych</string>
+    <string name="no_public_backup_folder_selected">Nie wybrano folderu</string>
 </resources>

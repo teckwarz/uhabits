@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -22,6 +22,7 @@ package org.isoron.uhabits.intents
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import me.tatarka.inject.annotations.Inject
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.about.AboutActivity
 import org.isoron.uhabits.activities.habits.edit.EditHabitActivity
@@ -29,10 +30,9 @@ import org.isoron.uhabits.activities.habits.show.ShowHabitActivity
 import org.isoron.uhabits.activities.intro.IntroActivity
 import org.isoron.uhabits.activities.settings.SettingsActivity
 import org.isoron.uhabits.core.models.Habit
-import javax.inject.Inject
 
-class IntentFactory
-@Inject constructor() {
+@Inject
+class IntentFactory() {
 
     fun helpTranslate(context: Context) =
         buildViewIntent(context.getString(R.string.translateURL))
@@ -60,9 +60,9 @@ class IntentFactory
     fun startSettingsActivity(context: Context) =
         Intent(context, SettingsActivity::class.java)
 
-    fun startShowHabitActivity(context: Context, habit: Habit) =
+    fun startShowHabitActivity(context: Context, habitId: Long): Intent =
         Intent(context, ShowHabitActivity::class.java).apply {
-            data = Uri.parse(habit.uriString)
+            data = Uri.parse("content://org.isoron.uhabits/habit/$habitId")
         }
 
     fun viewFAQ(context: Context) =

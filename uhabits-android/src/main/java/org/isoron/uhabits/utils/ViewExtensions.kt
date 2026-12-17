@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -28,6 +28,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.os.Handler
 import android.os.SystemClock
 import android.view.LayoutInflater
@@ -37,6 +38,7 @@ import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
+import android.widget.EditText
 import android.widget.RelativeLayout
 import android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM
 import android.widget.RelativeLayout.ALIGN_PARENT_TOP
@@ -118,8 +120,13 @@ fun Activity.showMessage(msg: String) {
 }
 
 fun Activity.showSendFileScreen(archiveFilename: String) {
-    val file = File(archiveFilename)
-    val fileUri = FileProvider.getUriForFile(this, "org.isoron.uhabits", file)
+    val uri = Uri.parse(archiveFilename)
+    val fileUri = if (uri.scheme == "content") {
+        uri
+    } else {
+        val file = if (uri.scheme == "file") File(uri.path!!) else File(archiveFilename)
+        FileProvider.getUriForFile(this, "org.isoron.uhabits", file)
+    }
     this.startActivitySafely(
         Intent().apply {
             action = Intent.ACTION_SEND
@@ -210,13 +217,18 @@ fun View.sp(value: Float) = InterfaceUtils.spToPixels(context, value)
 fun View.dp(value: Float) = InterfaceUtils.dpToPixels(context, value)
 fun View.str(id: Int) = resources.getString(id)
 
-fun View.drawNotesIndicator(canvas: Canvas, color: Int, size: Float, notes: String) {
-    val pNotesIndicator = Paint()
+fun View.drawNotesIndicator(
+    pNotesIndicator: Paint,
+    canvas: Canvas,
+    color: Int,
+    size: Float,
+    notes: String
+) {
+    if (notes.isBlank()) return
+
     pNotesIndicator.color = color
-    if (notes.isNotBlank()) {
-        val cy = 0.8f * size
-        canvas.drawCircle(width.toFloat() - cy, cy, 8f, pNotesIndicator)
-    }
+    val cy = 0.8f * size
+    canvas.drawCircle(width.toFloat() - cy, cy, 8f, pNotesIndicator)
 }
 
 val View.sres: StyledResources
@@ -237,6 +249,7 @@ fun View.requestFocusWithKeyboard() {
         val time = SystemClock.uptimeMillis()
         dispatchTouchEvent(MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, 0f, 0f, 0))
         dispatchTouchEvent(MotionEvent.obtain(time, time, MotionEvent.ACTION_UP, 0f, 0f, 0))
+        if (this is EditText) setSelection(length())
     }, 250)
 }
 
@@ -256,6 +269,15 @@ fun View.applyRootViewInsets() {
         val right = maxOf(systemBarsInsets.right, displayCutoutInsets.right)
         view.setPadding(left, 0, right, 0)
         view.background = ColorDrawable(Color.BLACK)
+        insets
+    }
+}
+
+fun View.applyBottomInset() {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+        val systemBarsInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+        val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+        view.setPadding(0, 0, 0, maxOf(systemBarsInsets.bottom, imeInsets.bottom))
         insets
     }
 }

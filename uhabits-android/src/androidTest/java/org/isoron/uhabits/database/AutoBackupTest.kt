@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -19,9 +19,9 @@
 
 package org.isoron.uhabits.database
 
+import org.isoron.platform.time.DateUtils
 import org.isoron.uhabits.AndroidDirFinder
 import org.isoron.uhabits.BaseAndroidTest
-import org.isoron.uhabits.core.utils.DateUtils
 import org.junit.Test
 import java.io.File
 import java.io.FileOutputStream

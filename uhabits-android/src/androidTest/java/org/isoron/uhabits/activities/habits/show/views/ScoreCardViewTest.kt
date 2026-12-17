@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -47,7 +47,7 @@ class ScoreCardViewTest : BaseViewTest() {
         view.setState(
             buildState(
                 habit = habit,
-                firstWeekday = 0,
+                firstWeekday = 7,
                 spinnerPosition = 0,
                 theme = LightTheme()
             )

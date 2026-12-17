@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -20,27 +20,27 @@
 package org.isoron.uhabits.activities.habits.list.views
 
 import android.content.Context
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.Parcelable
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.ItemTouchHelper.DOWN
-import androidx.recyclerview.widget.ItemTouchHelper.END
-import androidx.recyclerview.widget.ItemTouchHelper.START
 import androidx.recyclerview.widget.ItemTouchHelper.UP
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import dagger.Lazy
+import me.tatarka.inject.annotations.Inject
+import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.views.BundleSavedState
-import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.inject.ActivityContext
-import javax.inject.Inject
 
-class HabitCardListViewFactory
-@Inject constructor(
+@Inject
+class HabitCardListViewFactory(
     @ActivityContext val context: Context,
     val adapter: HabitCardListAdapter,
     val cardViewFactory: HabitCardViewFactory,
@@ -57,16 +57,19 @@ class HabitCardListView(
 ) : RecyclerView(context, null, R.attr.scrollableRecyclerViewStyle) {
 
     var checkmarkCount: Int = 0
+    private var insetDecorationsAdded: Boolean = false
 
-    var dataOffset: Int = 0
-        set(value) {
-            field = value
-            attachedHolders
-                .map { it.itemView as HabitCardView }
-                .forEach { it.dataOffset = value }
-        }
+    private var dataOffset: Int = 0
+
+    fun setDataOffset(offset: Int) {
+        dataOffset = offset
+        attachedHolders
+            .map { it.itemView as HabitCardView }
+            .forEach { it.setDataOffset(offset) }
+    }
 
     private val attachedHolders = mutableListOf<HabitCardViewHolder>()
+
     private val touchHelper = ItemTouchHelper(TouchHelperCallback()).apply {
         attachToRecyclerView(this@HabitCardListView)
     }
@@ -75,31 +78,39 @@ class HabitCardListView(
         setHasFixedSize(true)
         isLongClickable = true
         layoutManager = LinearLayoutManager(context)
+        applyBottomInset()
         super.setAdapter(adapter)
+    }
+
+    private fun applyBottomInset() {
+        ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+            if (insetDecorationsAdded) return@setOnApplyWindowInsetsListener insets
+            insetDecorationsAdded = true
+            val systemBarsInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            addItemDecoration(object : ItemDecoration() {
+                override fun getItemOffsets(
+                    outRect: Rect,
+                    view: View,
+                    parent: RecyclerView,
+                    state: State
+                ) {
+                    val itemCount = parent.adapter?.itemCount
+                    if (parent.getChildAdapterPosition(view) == itemCount?.minus(1)) {
+                        outRect.bottom = systemBarsInsets.bottom
+                    }
+                }
+            })
+            insets
+        }
     }
 
     fun createHabitCardView(): HabitCardView {
         return cardViewFactory.create()
     }
 
-    fun bindCardView(
-        holder: HabitCardViewHolder,
-        habit: Habit,
-        score: Double,
-        checkmarks: IntArray,
-        notes: Array<String>,
-        selected: Boolean
-    ): View {
+    fun bindCardView(holder: HabitCardViewHolder, state: HabitCardViewState): View {
         val cardView = holder.itemView as HabitCardView
-        cardView.habit = habit
-        cardView.isSelected = selected
-        cardView.values = checkmarks
-        cardView.buttonCount = checkmarkCount
-        cardView.dataOffset = dataOffset
-        cardView.score = score
-        cardView.unit = habit.unit
-        cardView.threshold = habit.targetValue / habit.frequency.denominator
-        cardView.notes = notes
+        cardView.setState(state.copy(buttonCount = checkmarkCount))
 
         val detector = GestureDetector(context, CardViewGestureDetector(holder))
         cardView.setOnTouchListener { _, ev ->
@@ -110,23 +121,24 @@ class HabitCardListView(
         return cardView
     }
 
+    fun bindCategoryView(holder: CategoryViewHolder) {
+        val categoryView = holder.itemView as CategoryView
+        categoryView.setOnLongClickListener {
+            val position = holder.adapterPosition
+            if (position != RecyclerView.NO_POSITION) {
+                controller.value.onItemLongClick(position)
+            }
+            true
+        }
+    }
+
     fun attachCardView(holder: HabitCardViewHolder) {
-        (holder.itemView as HabitCardView).dataOffset = dataOffset
+        (holder.itemView as HabitCardView).setDataOffset(dataOffset)
         attachedHolders.add(holder)
     }
 
     fun detachCardView(holder: HabitCardViewHolder) {
         attachedHolders.remove(holder)
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        adapter.onAttached()
-    }
-
-    override fun onDetachedFromWindow() {
-        adapter.onDetached()
-        super.onDetachedFromWindow()
     }
 
     override fun onRestoreInstanceState(state: Parcelable) {
@@ -147,10 +159,11 @@ class HabitCardListView(
     }
 
     interface Controller {
-        fun drop(from: Int, to: Int) {}
+        fun commitReorder() {}
         fun onItemClick(pos: Int) {}
         fun onItemLongClick(pos: Int) {}
-        fun startDrag(position: Int) {}
+        fun onToggle(habitId: Long, date: LocalDate, value: Int, notes: String, x: Float, y: Float) {}
+        fun onEdit(habitId: Long, date: LocalDate, x: Float, y: Float) {}
     }
 
     private inner class CardViewGestureDetector(
@@ -159,13 +172,16 @@ class HabitCardListView(
 
         override fun onLongPress(e: MotionEvent) {
             val position = holder.adapterPosition
-            controller.get().onItemLongClick(position)
-            if (adapter.isSortable) touchHelper.startDrag(holder)
+            controller.value.onItemLongClick(position)
+            if (adapter.isSortable) {
+                adapter.onDragStart(position)
+                touchHelper.startDrag(holder)
+            }
         }
 
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             val position = holder.adapterPosition
-            controller.get().onItemClick(position)
+            controller.value.onItemClick(position)
             return true
         }
     }
@@ -175,7 +191,9 @@ class HabitCardListView(
             recyclerView: RecyclerView,
             viewHolder: ViewHolder
         ): Int {
-            return makeMovementFlags(UP or DOWN, START or END)
+            if (!adapter.isSortable) return 0
+            if (viewHolder !is HabitCardViewHolder) return 0
+            return makeMovementFlags(UP or DOWN, 0)
         }
 
         override fun onMove(
@@ -183,14 +201,20 @@ class HabitCardListView(
             from: ViewHolder,
             to: ViewHolder
         ): Boolean {
-            controller.get().drop(from.adapterPosition, to.adapterPosition)
+            if (!adapter.isSortable) return false
+            val fromPos = from.adapterPosition
+            val toPos = to.adapterPosition
+            if (fromPos < 0 || toPos < 0) return false
+            adapter.onDragMove(fromPos, toPos)
             return true
         }
 
-        override fun onSwiped(
-            viewHolder: ViewHolder,
-            direction: Int
-        ) {
+        override fun onSwiped(viewHolder: ViewHolder, direction: Int) {
+        }
+
+        override fun clearView(recyclerView: RecyclerView, viewHolder: ViewHolder) {
+            super.clearView(recyclerView, viewHolder)
+            controller.value.commitReorder()
         }
 
         override fun isItemViewSwipeEnabled() = false

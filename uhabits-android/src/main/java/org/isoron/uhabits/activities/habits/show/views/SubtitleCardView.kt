@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -43,6 +43,7 @@ class SubtitleCardView(context: Context, attrs: AttributeSet) : LinearLayout(con
         binding.targetIcon.typeface = fontAwesome
         binding.frequencyIcon.typeface = fontAwesome
         binding.reminderIcon.typeface = fontAwesome
+        binding.categoryIcon.typeface = fontAwesome
     }
 
     @SuppressLint("SetTextI18n")
@@ -77,6 +78,12 @@ class SubtitleCardView(context: Context, attrs: AttributeSet) : LinearLayout(con
         }
         if (state.question.isEmpty()) {
             binding.questionLabel.visibility = View.GONE
+        }
+        binding.categoryLabel.text = state.category
+        binding.categoryRow.visibility = if (state.category.isBlank()) {
+            View.GONE
+        } else {
+            View.VISIBLE
         }
 
         postInvalidate()

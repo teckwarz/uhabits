@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -32,19 +32,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat.checkSelfPermission
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.BaseExceptionHandler
 import org.isoron.uhabits.HabitsApplication
-import org.isoron.uhabits.activities.habits.list.views.HabitCardListAdapter
-import org.isoron.uhabits.core.models.Timestamp
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.tasks.TaskRunner
 import org.isoron.uhabits.core.ui.ThemeSwitcher.Companion.THEME_DARK
 import org.isoron.uhabits.core.utils.MidnightTimer
 import org.isoron.uhabits.database.AutoBackup
-import org.isoron.uhabits.inject.ActivityContextModule
-import org.isoron.uhabits.inject.DaggerHabitsActivityComponent
 import org.isoron.uhabits.inject.HabitsActivityComponent
 import org.isoron.uhabits.inject.HabitsApplicationComponent
+import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.utils.applyRootViewInsets
 import org.isoron.uhabits.utils.dismissCurrentDialog
 import org.isoron.uhabits.utils.restartWithFade
@@ -55,7 +53,6 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
     lateinit var appComponent: HabitsApplicationComponent
     lateinit var component: HabitsActivityComponent
     lateinit var taskRunner: TaskRunner
-    lateinit var adapter: HabitCardListAdapter
     lateinit var rootView: ListHabitsRootView
     lateinit var screen: ListHabitsScreen
     lateinit var prefs: Preferences
@@ -83,11 +80,10 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         super.onCreate(savedInstanceState)
 
         appComponent = (applicationContext as HabitsApplication).component
-        component = DaggerHabitsActivityComponent
-            .builder()
-            .activityContextModule(ActivityContextModule(this))
-            .habitsApplicationComponent(appComponent)
-            .build()
+        component = HabitsActivityComponent::class.create(
+            parent = appComponent,
+            activityContext = this
+        )
         component.themeSwitcher.apply()
 
         prefs = appComponent.preferences
@@ -96,7 +92,6 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         midnightTimer = appComponent.midnightTimer
         rootView = component.listHabitsRootView
         screen = component.listHabitsScreen
-        adapter = component.habitCardListAdapter
         taskRunner = appComponent.taskRunner
         menu = component.listHabitsMenu
         Thread.setDefaultUncaughtExceptionHandler(BaseExceptionHandler(this))
@@ -108,13 +103,12 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
     override fun onPause() {
         midnightTimer.onPause()
         screen.onDetached()
-        adapter.cancelRefresh()
         dismissCurrentDialog()
         super.onPause()
     }
 
     override fun onResume() {
-        adapter.refresh()
+        screen.refresh()
         screen.onAttached()
         rootView.postInvalidate()
         midnightTimer.onResume()
@@ -177,10 +171,10 @@ class ListHabitsActivity : AppCompatActivity(), Preferences.Listener {
         if (intent == null) return
         if (intent.action == ACTION_EDIT) {
             val habitId = intent.extras?.getLong("habit")
-            val timestamp = intent.extras?.getLong("timestamp")
-            if (habitId != null && timestamp != null) {
-                val habit = appComponent.habitList.getById(habitId)!!
-                component.listHabitsBehavior.onEdit(habit, Timestamp(timestamp))
+            val timestampMillis = intent.extras?.getLong("timestamp")
+            if (habitId != null && timestampMillis != null) {
+                val date = LocalDate.fromUnixTime(timestampMillis)
+                component.listHabitsBehavior.onEdit(habitId, date, 0f, 0f)
             }
         }
         intent = null

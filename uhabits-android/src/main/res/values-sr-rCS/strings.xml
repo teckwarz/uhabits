@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+  ~ Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
   ~
   ~ This file is part of Loop Habit Tracker.
   ~
@@ -54,7 +54,7 @@
     <string name="clear">Očisti</string>
     <string name="reminder">Podsetnik</string>
     <string name="save">Sačuvaj</string>
-    <string name="streaks">Nizovi</string>
+    <string name="streaks">Rekordi</string>
     <string name="no_habits_found">Nemate aktivnih navika</string>
     <string name="no_habits_left_to_do">Završili ste za danas!</string>
     <string name="long_press_to_toggle">Dug pritisak za menjanje stanja</string>
@@ -217,4 +217,6 @@
     <string name="activity_not_found">Nema aplikacije koja podržava ovu radnju</string>
     <string name="pref_midnight_delay_title">Produžite dan nekoliko sati iza ponoći</string>
     <string name="pref_midnight_delay_description">Čeka do 03:00 da pokaže novi dan. Korisno ako obično idete na spavanje posle ponoći. Zahteva ponovno pokretanje.</string>
+    <string name="select_public_backup_folder">Izaberite javni folder za rezervnu kopiju</string>
+    <string name="no_public_backup_folder_selected">Nijedan folder nije izabran</string>
 </resources>

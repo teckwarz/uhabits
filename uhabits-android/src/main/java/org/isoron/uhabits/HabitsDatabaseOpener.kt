@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -22,13 +22,14 @@ package org.isoron.uhabits
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import org.isoron.uhabits.core.database.MigrationHelper
+import kotlinx.coroutines.runBlocking
+import org.isoron.platform.io.migrateTo
+import org.isoron.platform.io.setVersion
 import org.isoron.uhabits.core.database.UnsupportedDatabaseVersionException
 import org.isoron.uhabits.database.AndroidDatabase
-import java.io.File
 
 class HabitsDatabaseOpener(
-    context: Context,
+    private val context: Context,
     private val databaseFilename: String,
     private val version: Int
 ) : SQLiteOpenHelper(context, databaseFilename, null, version) {
@@ -51,8 +52,14 @@ class HabitsDatabaseOpener(
     ) {
         db.disableWriteAheadLogging()
         if (db.version < 8) throw UnsupportedDatabaseVersionException()
-        val helper = MigrationHelper(AndroidDatabase(db, File(databaseFilename)))
-        helper.migrateTo(newVersion)
+        val wrappedDb = AndroidDatabase(db)
+        wrappedDb.setVersion(db.version)
+        runBlocking {
+            wrappedDb.migrateTo(newVersion) { version ->
+                val filename = "%02d.sql".format(version)
+                context.assets.open("migrations/$filename").bufferedReader().readText()
+            }
+        }
     }
 
     override fun onDowngrade(

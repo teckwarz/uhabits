@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+  ~ Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
   ~
   ~ This file is part of Loop Habit Tracker.
   ~
@@ -94,8 +94,9 @@
                         <EditText
                             android:id="@+id/nameInput"
                             style="@style/FormInput"
-                            android:maxLines="1"
-                            android:inputType="textCapSentences"
+                            android:maxLines="2"
+                            android:maxLength="50"
+                            android:inputType="textCapSentences|textMultiLine"
                             android:hint="@string/yes_or_no_short_example"
                             />
                     </LinearLayout>
@@ -263,6 +264,19 @@
                         style="@style/FormInput"
                         android:inputType="textCapSentences|textMultiLine"
                         android:hint="@string/example_notes" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <FrameLayout style="@style/FormOuterBox">
+                <LinearLayout style="@style/FormInnerBox">
+                    <TextView
+                        style="@style/FormLabel"
+                        android:text="@string/category" />
+
+                    <EditText
+                        android:id="@+id/categoryInput"
+                        style="@style/FormInput"
+                        android:inputType="textCapSentences" />
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>

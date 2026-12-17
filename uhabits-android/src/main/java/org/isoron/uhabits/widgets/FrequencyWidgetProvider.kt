@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -29,7 +29,7 @@ class FrequencyWidgetProvider : BaseWidgetProvider() {
                 context,
                 id,
                 habits[0],
-                preferences.firstWeekdayInt
+                preferences.firstWeekday
             )
         } else {
             StackWidget(context, id, StackWidgetType.FREQUENCY, habits)

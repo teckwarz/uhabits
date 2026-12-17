@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -20,15 +20,15 @@ package org.isoron.uhabits.activities.habits.list.views
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.mock
+import dev.mokkery.verify
+import dev.mokkery.verifyNoMoreCalls
 import org.isoron.uhabits.BaseViewTest
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.verify
-import org.mockito.kotlin.verifyNoMoreInteractions
-import org.mockito.kotlin.whenever
 
 @RunWith(AndroidJUnit4::class)
 @MediumTest
@@ -40,26 +40,26 @@ class HeaderViewTest : BaseViewTest() {
         super.setUp()
         prefs = mock()
         view = HeaderView(targetContext, prefs, mock())
-        view.buttonCount = 5
+        view.setState(HeaderState(buttonCount = 5, maxDataOffset = 0))
         measureView(view, dpToPixels(600), dpToPixels(48))
     }
 
     @Test
     @Throws(Exception::class)
     fun testRender() {
-        whenever(prefs.isCheckmarkSequenceReversed).thenReturn(false)
+        every { prefs.isCheckmarkSequenceReversed } returns false
         assertRenders(view, PATH + "render.png")
-        verify(prefs).isCheckmarkSequenceReversed
-        verifyNoMoreInteractions(prefs)
+        verify { prefs.isCheckmarkSequenceReversed }
+        verifyNoMoreCalls(prefs)
     }
 
     @Test
     @Throws(Exception::class)
     fun testRender_reverse() {
-        doReturn(true).whenever(prefs).isCheckmarkSequenceReversed
+        every { prefs.isCheckmarkSequenceReversed } returns true
         assertRenders(view, PATH + "render_reverse.png")
-        verify(prefs).isCheckmarkSequenceReversed
-        verifyNoMoreInteractions(prefs)
+        verify { prefs.isCheckmarkSequenceReversed }
+        verifyNoMoreCalls(prefs)
     }
 
     companion object {

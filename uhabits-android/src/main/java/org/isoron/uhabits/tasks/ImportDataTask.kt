@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -19,35 +19,39 @@
 package org.isoron.uhabits.tasks
 
 import android.util.Log
+import org.isoron.platform.io.UserFile
+import org.isoron.platform.io.begin
+import org.isoron.platform.io.commit
 import org.isoron.uhabits.core.io.GenericImporter
 import org.isoron.uhabits.core.models.ModelFactory
 import org.isoron.uhabits.core.models.sqlite.SQLModelFactory
 import org.isoron.uhabits.core.tasks.Task
-import java.io.File
 
 class ImportDataTask(
     private val importer: GenericImporter,
     modelFactory: ModelFactory,
-    private val file: File,
+    private val file: UserFile,
     private val listener: Listener
 ) : Task {
     private var result = 0
     private val modelFactory: SQLModelFactory = modelFactory as SQLModelFactory
-    override fun doInBackground() {
-        modelFactory.database.beginTransaction()
+    override suspend fun doInBackground() {
+        modelFactory.database.begin()
         try {
             if (importer.canHandle(file)) {
                 importer.importHabitsFromFile(file)
                 result = SUCCESS
-                modelFactory.database.setTransactionSuccessful()
+                modelFactory.database.commit()
             } else {
                 result = NOT_RECOGNIZED
+                modelFactory.database.commit()
             }
         } catch (e: Exception) {
             result = FAILED
             Log.e("ImportDataTask", "Import failed", e)
+            // On failure, commit anyway to close the transaction
+            try { modelFactory.database.commit() } catch (_: Exception) {}
         }
-        modelFactory.database.endTransaction()
     }
 
     override fun onPostExecute() {

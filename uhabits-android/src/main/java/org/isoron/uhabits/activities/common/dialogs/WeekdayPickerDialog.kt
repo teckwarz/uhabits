@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -24,10 +24,11 @@ import android.content.DialogInterface.OnMultiChoiceClickListener
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
+import org.isoron.platform.time.DayOfWeek
+import org.isoron.platform.time.JavaLocalDateFormatter
 import org.isoron.uhabits.R
 import org.isoron.uhabits.core.models.WeekdayList
-import org.isoron.uhabits.core.utils.DateUtils
-import java.util.Calendar
+import java.util.Locale
 
 /**
  * Dialog that allows the user to pick one or more days of the week.
@@ -65,7 +66,7 @@ class WeekdayPickerDialog :
         builder
             .setTitle(R.string.select_weekdays)
             .setMultiChoiceItems(
-                DateUtils.getLongWeekdayNames(Calendar.SATURDAY),
+                JavaLocalDateFormatter(Locale.getDefault()).longWeekdayNames(DayOfWeek.SATURDAY),
                 selectedDays,
                 this
             )

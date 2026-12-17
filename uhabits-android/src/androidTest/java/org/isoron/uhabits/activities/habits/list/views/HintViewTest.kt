@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -20,16 +20,17 @@ package org.isoron.uhabits.activities.habits.list.views
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.mock
 import org.hamcrest.CoreMatchers.equalTo
 import org.hamcrest.MatcherAssert.assertThat
 import org.isoron.uhabits.BaseViewTest
 import org.isoron.uhabits.core.ui.screens.habits.list.HintList
+import org.isoron.uhabits.core.ui.screens.habits.list.HintPresenter
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.whenever
 
 @RunWith(AndroidJUnit4::class)
 @MediumTest
@@ -41,12 +42,12 @@ class HintViewTest : BaseViewTest() {
     override fun setUp() {
         super.setUp()
         list = mock()
-        view = HintView(targetContext, list)
+        view = HintView(targetContext, HintPresenter(list))
         measureView(view, 400f, 200f)
         val text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
-        doReturn(true).whenever(list).shouldShow()
-        doReturn(text).whenever(list).pop()
-        view.showNext()
+        every { list.shouldShow() } returns true
+        every { list.pop() } returns text
+        view.onAttachedToWindow()
         skipAnimation(view)
     }
 

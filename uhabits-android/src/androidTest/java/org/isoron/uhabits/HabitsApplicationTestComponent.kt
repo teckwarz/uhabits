@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -18,15 +18,32 @@
  */
 package org.isoron.uhabits
 
-import dagger.Component
+import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import me.tatarka.inject.annotations.Component
+import me.tatarka.inject.annotations.Provides
 import org.isoron.uhabits.core.AppScope
-import org.isoron.uhabits.inject.AppContextModule
+import org.isoron.uhabits.core.tasks.CoroutineTaskRunner
+import org.isoron.uhabits.core.tasks.TaskRunner
+import org.isoron.uhabits.inject.AppContext
 import org.isoron.uhabits.inject.HabitsApplicationComponent
-import org.isoron.uhabits.inject.HabitsModule
 import org.isoron.uhabits.intents.IntentScheduler
+import java.io.File
 
 @AppScope
-@Component(modules = [AppContextModule::class, HabitsModule::class, SingleThreadModule::class])
-interface HabitsApplicationTestComponent : HabitsApplicationComponent {
-    val intentScheduler: IntentScheduler?
+@Component
+abstract class HabitsApplicationTestComponent(
+    @get:Provides @get:AppContext
+    appContext: Context,
+    @get:Provides dbFile: File
+) : HabitsApplicationComponent(appContext, dbFile) {
+
+    abstract val intentScheduler: IntentScheduler?
+
+    @AppScope
+    @Provides
+    override fun taskRunner(): TaskRunner = CoroutineTaskRunner(
+        mainDispatcher = Dispatchers.Main,
+        ioDispatcher = Dispatchers.IO
+    )
 }

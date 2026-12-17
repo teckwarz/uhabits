@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -71,5 +71,16 @@ constructor(
         context.setTheme(R.style.AppBaseThemeDark_PureBlack)
         (context as Activity).window.navigationBarColor =
             ContextCompat.getColor(context, R.color.black)
+    }
+
+    fun applyDialog() {
+        if (isNightMode) {
+            context.setTheme(R.style.BaseDialogDark)
+            (context as Activity).window.decorView.setBackgroundColor(
+                ContextCompat.getColor(context, R.color.grey_900)
+            )
+        } else {
+            context.setTheme(R.style.BaseDialog)
+        }
     }
 }

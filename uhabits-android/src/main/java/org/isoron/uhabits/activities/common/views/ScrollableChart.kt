@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Álinson Santos Xavier <git@axavier.org>
+ * Copyright (C) 2016-2025 Álinson Santos Xavier <git@axavier.org>
  *
  * This file is part of Loop Habit Tracker.
  *
@@ -41,7 +41,7 @@ abstract class ScrollableChart : View, GestureDetector.OnGestureListener, Animat
     private lateinit var scroller: Scroller
     private lateinit var scrollAnimator: ValueAnimator
     private lateinit var scrollController: ScrollController
-    private var maxDataOffset = 10000
+    private var maxDataOffset = 12 * 200
 
     constructor(context: Context?) : super(context) {
         init(context)
